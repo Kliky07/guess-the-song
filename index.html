@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#e64fa0">
+    <title>خمّن الأغنية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        :root {
+            --pink: #db2777;
+            --purple: #7c3aed;
+            --ink: #3b1743;
+            --soft: #7a5580;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            overflow-x: hidden;
+            font-family: 'Baloo Bhaijaan 2', 'Segoe UI', Tahoma, sans-serif;
+            color: var(--ink);
+            background: #c04fc0;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(60vmax 60vmax at 100% 0, #ff9ccb, transparent 70%),
+                radial-gradient(60vmax 60vmax at 0 100%, #6d3df0, transparent 70%),
+                linear-gradient(160deg, #f45fa8, #9b4df0);
+        }
+
+        button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+        button:focus-visible, a:focus-visible { outline: 3px solid #ffd54a; outline-offset: 3px; }
+        [hidden] { display: none !important; }
+
+        .card {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            padding: 34px 24px 28px;
+            text-align: center;
+            background: #fff;
+            border-radius: 32px;
+            box-shadow: 0 28px 60px rgba(62, 12, 90, 0.35);
+        }
+
+        .screen { animation: screenIn 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+        @keyframes screenIn { from { opacity: 0; transform: translateY(18px); } }
+
+        h1 { font-size: 2.5rem; font-weight: 800; line-height: 1.3; color: var(--pink); }
+        .question { margin-top: 4px; font-size: 1.2rem; color: var(--soft); }
+
+        /* الإيموجيات */
+        .emojis { display: flex; justify-content: center; gap: 12px; margin: 26px 0; direction: ltr; }
+
+        .emojis span {
+            display: grid;
+            place-items: center;
+            width: 92px;
+            height: 104px;
+            font-size: 3.1rem;
+            border-radius: 24px;
+            background: linear-gradient(180deg, #ffeaf5, #efe3ff);
+            box-shadow: inset 0 -5px 0 rgba(124, 58, 237, 0.13);
+            animation: bob 2.4s ease-in-out infinite;
+        }
+
+        .emojis span:nth-child(2) { animation-delay: 0.25s; }
+        .emojis span:nth-child(3) { animation-delay: 0.5s; }
+        .emojis.small { margin: 0 0 14px; gap: 8px; }
+        .emojis.small span { width: 60px; height: 64px; font-size: 1.9rem; border-radius: 18px; }
+        @keyframes bob { 50% { transform: translateY(-8px); } }
+
+        .btn {
+            width: 100%;
+            min-height: 60px;
+            padding: 10px 24px;
+            border: 0;
+            border-radius: 20px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(to left, var(--pink), var(--purple));
+            box-shadow: 0 6px 0 #5a1fa8;
+            transition: transform 0.12s, box-shadow 0.12s;
+        }
+
+        .btn:active { transform: translateY(5px); box-shadow: 0 1px 0 #5a1fa8; }
+
+        /* الاختيارات */
+        .choices { display: grid; gap: 12px; margin-top: 20px; }
+
+        .choice {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 66px;
+            padding: 8px 20px;
+            border: 2px solid #ecd2f0;
+            border-radius: 20px;
+            font-size: 1.35rem;
+            font-weight: 700;
+            background: #fff;
+            box-shadow: 0 4px 0 #ecd2f0;
+            transition: transform 0.12s, background 0.2s, border-color 0.2s, opacity 0.2s;
+        }
+
+        .choice:active { transform: translateY(3px); }
+        .choice i { font-style: normal; font-size: 1.4rem; }
+        .choice.correct { color: #fff; background: #15803d; border-color: #15803d; box-shadow: 0 4px 0 #0d5a2a; }
+        .choice.incorrect { color: #b91c1c; background: #fff0f0; border-color: #f3a6a6; box-shadow: none; opacity: 0.75; animation: shake 0.45s; }
+        .choice:disabled { cursor: default; }
+        .feedback { min-height: 1.9em; margin-top: 12px; font-size: 1.15rem; font-weight: 700; color: #b91c1c; }
+        @keyframes shake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+
+        /* شاشة الفوز */
+        .dedication, .status, .words { text-wrap: balance; }
+        .dedication { font-size: 1.12rem; line-height: 1.6; color: var(--soft); }
+
+        .player { position: relative; width: 176px; height: 176px; margin: 14px auto 8px; }
+
+        .vinyl {
+            position: absolute;
+            inset: 12px;
+            border-radius: 50%;
+            background:
+                conic-gradient(from 20deg, transparent 0 8%, rgba(255, 255, 255, 0.2) 13%, transparent 19% 50%, rgba(255, 255, 255, 0.2) 63%, transparent 69%),
+                repeating-radial-gradient(circle, #1d1420 0 3px, #2c2030 3px 5px);
+            box-shadow: 0 14px 26px rgba(50, 10, 70, 0.4);
+            animation: spin 3.4s linear infinite paused;
+        }
+
+        .vinyl::after {
+            content: '💗';
+            position: absolute;
+            inset: 30%;
+            display: grid;
+            place-items: center;
+            font-size: 1.7rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffb3d6, #b58bff);
+        }
+
+        .playing .vinyl { animation-play-state: running; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+        .ring circle { fill: none; stroke-width: 6; }
+        .ring .track { stroke: #f3e2f6; }
+        .ring .bar { stroke: var(--pink); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+
+        .song-name { font-size: 2.1rem; font-weight: 800; line-height: 1.25; color: var(--pink); }
+        .singer { font-size: 1.2rem; font-weight: 700; }
+
+        .controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 8px 0 4px; }
+
+        .play {
+            display: grid;
+            place-items: center;
+            width: 62px;
+            height: 62px;
+            border: 0;
+            border-radius: 50%;
+            color: #fff;
+            background: var(--pink);
+            box-shadow: 0 8px 18px rgba(219, 39, 119, 0.4);
+        }
+
+        .play:active { transform: scale(0.94); }
+        .play svg { width: 28px; height: 28px; }
+        .play .pause-icon, .playing .play .play-icon { display: none; }
+        .playing .play .pause-icon { display: block; }
+
+        .bars { display: flex; align-items: flex-end; gap: 4px; height: 34px; }
+        .bars i { width: 5px; height: 100%; border-radius: 3px; background: var(--purple); transform: scaleY(0.18); transform-origin: bottom; }
+        .playing .bars i { animation: eq 0.8s ease-in-out infinite alternate; }
+        .playing .bars i:nth-child(2) { animation-duration: 0.55s; }
+        .playing .bars i:nth-child(3) { animation-duration: 0.95s; }
+        .playing .bars i:nth-child(4) { animation-duration: 0.65s; }
+        @keyframes eq { to { transform: scaleY(1); } }
+
+        .status { font-size: 1rem; color: var(--soft); }
+        .status:empty { display: none; }
+        .words { margin: 8px 0 14px; padding: 14px 16px; border-radius: 20px; font-size: 1.18rem; font-weight: 700; line-height: 1.7; background: linear-gradient(90deg, #ffeaf5, #efe3ff); }
+
+        .youtube {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 54px;
+            margin-bottom: 14px;
+            border-radius: 18px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: #fff;
+            background: #d00000;
+        }
+
+        .youtube svg { width: 24px; height: 24px; transform: scaleX(-1); }
+
+        /* نوتات تطير عند الفوز */
+        .notes { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+        .notes span { position: absolute; bottom: -60px; color: #fff; animation: noteUp var(--t) ease-in var(--d) both; }
+        @keyframes noteUp {
+            0% { transform: translate(0, 0) rotate(-12deg); opacity: 0; }
+            12% { opacity: 1; }
+            100% { transform: translate(var(--x), -112vh) rotate(24deg); opacity: 0; }
+        }
+
+        @media (max-width: 350px) {
+            .card { padding: 26px 16px 24px; }
+            .emojis span { width: 76px; height: 88px; font-size: 2.6rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .emojis span, .notes span { animation: none; }
+            .notes { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="notes" id="notes" aria-hidden="true"></div>
+
+    <main class="card">
+        <!-- شاشة البداية -->
+        <section class="screen" id="startScreen">
+            <h1>خمّن الأغنية</h1>
+            <p class="question">من المغني؟</p>
+            <div class="emojis" data-emojis></div>
+            <button class="btn" id="startBtn" type="button">ابدأ التخمين 🎵</button>
+        </section>
+
+        <!-- شاشة الاختيارات -->
+        <section class="screen" id="choicesScreen" hidden>
+            <div class="emojis small" data-emojis></div>
+            <h1>اختر المغني</h1>
+            <p class="question">من صاحب هذه الأغنية؟</p>
+            <div class="choices" id="choices"></div>
+            <p class="feedback" id="feedback" role="status"></p>
+        </section>
+
+        <!-- شاشة الفوز -->
+        <section class="screen" id="wonScreen" hidden>
+            <h1>صح! 🎉</h1>
+            <p class="dedication">لو عرفت الأغنية الصحيحة هذي إهداء لك ✨💕</p>
+
+            <div id="playerBox">
+                <div class="player">
+                    <div class="vinyl"></div>
+                    <svg class="ring" viewBox="0 0 216 216" aria-hidden="true">
+                        <circle class="track" cx="108" cy="108" r="104"/>
+                        <circle class="bar" id="bar" cx="108" cy="108" r="104" pathLength="100"/>
+                    </svg>
+                </div>
+                <p class="song-name" id="songName"></p>
+                <p class="singer" id="singerName"></p>
+                <div class="controls" id="controls">
+                    <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                    <button class="play" id="playBtn" type="button" aria-label="تشغيل أو إيقاف المقطع">
+                        <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15a1 1 0 0 0 1.500.9l12-7.500a1 1 0 0 0 0-1.700l-12-7.500A1 1 0 0 0 7 4.500z"/></svg>
+                        <svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.500"/><rect x="14" y="4" width="5" height="16" rx="1.500"/></svg>
+                    </button>
+                    <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                </div>
+                <p class="status" id="status" role="status"></p>
+                <div class="words" id="words"></div>
+                <a class="youtube" id="youtubeLink" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.500v13a1 1 0 0 0 1.500.8l10-6.500a1 1 0 0 0 0-1.600l-10-6.500A1 1 0 0 0 8 5.500z"/></svg>
+                    اسمع الأغنية على يوتيوب
+                </a>
+            </div>
+
+            <button class="btn" id="againBtn" type="button">العب مرة أخرى 💗</button>
+        </section>
+    </main>
+
+    <audio id="audio" preload="auto" playsinline></audio>
+
+    <script>
+        // ===== الأغاني: غيّر أو زيد من هنا =====
+        // words: كلام الإهداء اللي يظهر بعد الجواب الصح
+        // appleIds: أرقام الأغنية على Apple Music (الثاني احتياط)
+        const songs = [
+            {
+                emojis: ['🌙', '✨', '💛'],
+                name: 'قمر',
+                correctSinger: 'عمرو دياب',
+                singers: ['محمد عبده', 'عمرو دياب', 'تامر حسني'],
+                words: ['الليل كله يلتفت لك', 'وكأن النور تعلّم منك كيف يطلع'],
+                appleIds: ['1675935321'],
+                youtube: 'https://www.youtube.com/results?search_query=' + encodeURIComponent('عمرو دياب قمر البوم شوقنا 1989')
+            },
+            {
+                emojis: ['3️⃣', '🥁', '💓'],
+                name: '٣ دقات',
+                correctSinger: 'أبو ويسرا',
+                singers: ['أبو ويسرا', 'حماقي', 'شيرين'],
+                words: ['صرت أعد نبضي على اسمك', 'وكل ما خلصت العد رجعت من البداية'],
+                appleIds: ['1295177332'],
+                youtube: 'https://www.youtube.com/watch?v=ejvpVhvKesM'
+            },
+            {
+                emojis: ['👉', '⏳', '❤️'],
+                name: 'إنت عمري',
+                correctSinger: 'أم كلثوم',
+                singers: ['فيروز', 'وردة', 'أم كلثوم'],
+                words: ['لو سألوني عن أجمل سنيني', 'بقول: كل سنة أنت فيها'],
+                appleIds: ['1849138794', '922753943'],
+                youtube: 'https://www.youtube.com/watch?v=KI_buoy9J38'
+            },
+            {
+                emojis: ['❤️', '😍', '👩'],
+                name: 'قلبي عشقها',
+                correctSinger: 'راغب علامة',
+                singers: ['وائل كفوري', 'راغب علامة', 'كاظم الساهر'],
+                words: ['قلبي ما استأذنني', 'اختارك وخلّص الموضوع'],
+                appleIds: ['1442680306', '1462267139'],
+                youtube: 'https://www.youtube.com/watch?v=0K_f3whe448'
+            },
+            {
+                emojis: ['📚', '✍️', '💕'],
+                name: 'كل القصايد',
+                correctSinger: 'مروان خوري',
+                singers: ['فضل شاكر', 'مروان خوري', 'ملحم زين'],
+                words: ['جيت أكتب عن الورد والبحر', 'لقيت اسمك في كل سطر'],
+                appleIds: ['1829808087', '1129163352'],
+                youtube: 'https://www.youtube.com/watch?v=osCw73O_WMo'
+            },
+            {
+                emojis: ['🗺️', '📍', '💔'],
+                name: 'الأماكن',
+                correctSinger: 'محمد عبده',
+                singers: ['محمد عبده', 'عبدالمجيد عبدالله', 'راشد الماجد'],
+                words: ['مرّيت من شارعنا القديم', 'سألني عنك قبل ما يسلّم علي'],
+                appleIds: ['1792579076', '1866693414'],
+                youtube: 'https://www.youtube.com/watch?v=w_cYTlhInxM'
+            },
+            {
+                emojis: ['❤️', '🥺', '✈️'],
+                name: 'بحبك وحشتيني',
+                correctSinger: 'حسين الجسمي',
+                singers: ['ماجد المهندس', 'حسين الجسمي', 'نبيل شعيل'],
+                words: ['الساعة بدونك تمشي على مهلها', 'وأول ما تجين تركض'],
+                appleIds: ['1599572290', '585528711'],
+                youtube: 'https://www.youtube.com/watch?v=ps3WpbRxwpQ'
+            },
+            {
+                emojis: ['➕', '🔥', '💘'],
+                name: 'زيديني عشقاً',
+                correctSinger: 'كاظم الساهر',
+                singers: ['كاظم الساهر', 'صابر الرباعي', 'عاصي الحلاني'],
+                words: ['قلت يكفيني من حبك شوي', 'وطلع الشوي ما يكفيني'],
+                appleIds: ['680576828', '1771241920'],
+                youtube: 'https://www.youtube.com/watch?v=ACXtwSqQOxw'
+            }
+        ];
+        const CLIP_START = 10;     // يتخطى أول كم ثانية من المقطع ويبدأ من نصه
+        const CLIP_SECONDS = 20;   // مدة التشغيل (المقطع كامل 30 ثانية)
+        let song = null;
+
+        const $ = id => document.getElementById(id);
+        const audio = $('audio'), playerBox = $('playerBox'), statusText = $('status');
+        let clipReady = false, clipFailed = false, waitingToPlay = false;
+
+        // ===== تجهيز المقطع =====
+        function useClip(target, url) {
+            target.clipUrl = url;
+            if (target !== song) return;
+            clipReady = true;
+            audio.src = url;
+            audio.load();
+            if (waitingToPlay) playClip();
+        }
+
+        function clipUnavailable(target) {
+            if (target !== song) return;
+            clipReady = false;
+            clipFailed = true;
+            waitingToPlay = false;
+            $('controls').hidden = true;
+            statusText.textContent = '';
+        }
+
+        // يطلب رابط المعاينة الرسمي من Apple، ويجرّب أكثر من متجر
+        let requestNumber = 0;
+        function findPreview(target, stores) {
+            if (!stores.length) return clipUnavailable(target);
+            const callback = 'applePreview' + (++requestNumber);
+            const script = document.createElement('script');
+            let finished = false;
+            const finish = data => {
+                if (finished) return;
+                finished = true;
+                clearTimeout(timer);
+                script.remove();
+                const found = ((data && data.results) || []).filter(t => t.previewUrl);
+                const track = target.appleIds.map(id => found.find(t => String(t.trackId) === id)).find(Boolean);
+                if (!track) return findPreview(target, stores.slice(1));
+                useClip(target, track.previewUrl);
+            };
+            const timer = setTimeout(finish, 7000);
+            window[callback] = finish;
+            script.onerror = () => finish();
+            script.src = `https://itunes.apple.com/lookup?id=${target.appleIds.join(',')}&entity=song&country=${stores[0]}&callback=${callback}`;
+            document.head.appendChild(script);
+        }
+
+        // ===== التشغيل =====
+        // لو المقطع أقصر من المتوقع يبدأ من أوله
+        const clipStart = () => (audio.duration && audio.duration < CLIP_START + 5) ? 0 : CLIP_START;
+        const clipEnd = () => clipStart() + CLIP_SECONDS;
+        audio.addEventListener('loadedmetadata', () => { audio.currentTime = clipStart(); });
+
+        function playClip() {
+            if (clipFailed) return;
+            if (!clipReady) {
+                waitingToPlay = true;
+                statusText.textContent = 'لحظة، المقطع يتحمّل...';
+                return;
+            }
+            waitingToPlay = false;
+            if (audio.currentTime < clipStart() - 0.1 || audio.currentTime >= clipEnd() - 0.1 || audio.ended) audio.currentTime = clipStart();
+            audio.volume = 1;
+            const started = audio.play();
+            if (started) started.catch(err => {
+                if (err.name === 'NotAllowedError') statusText.textContent = 'اضغط زر التشغيل عشان تسمعها 🎧';
+            });
+        }
+
+        function stopClip() {
+            waitingToPlay = false;
+            audio.pause();
+            if (clipReady) audio.currentTime = clipStart();
+            $('bar').style.strokeDashoffset = 100;
+        }
+
+        function tick() {
+            if (audio.paused) return;
+            const end = Math.min(clipEnd(), audio.duration || Infinity);
+            const left = end - audio.currentTime;
+            const done = (audio.currentTime - clipStart()) / (end - clipStart());
+            $('bar').style.strokeDashoffset = 100 - Math.max(0, Math.min(1, done)) * 100;
+            audio.volume = Math.max(0, Math.min(1, left / 1.5));   // ينخفض الصوت بهدوء في النهاية
+            if (left <= 0.05) {
+                stopClip();
+                statusText.textContent = 'اضغط عشان تسمعها مرة ثانية 🔁';
+                return;
+            }
+            requestAnimationFrame(tick);
+        }
+
+        audio.addEventListener('playing', () => {
+            playerBox.classList.add('playing');
+            statusText.textContent = '';
+            requestAnimationFrame(tick);
+        });
+        audio.addEventListener('pause', () => playerBox.classList.remove('playing'));
+        // احتياط لو الصفحة صارت بالخلفية ووقف المؤقت المرئي
+        audio.addEventListener('timeupdate', () => { if (!audio.paused && audio.currentTime >= clipEnd()) stopClip(); });
+        audio.addEventListener('ended', () => {
+            stopClip();
+            statusText.textContent = 'اضغط عشان تسمعها مرة ثانية 🔁';
+        });
+        audio.addEventListener('error', () => { if (clipReady) clipUnavailable(song); });
+
+        // ===== اللعبة =====
+        const screens = ['startScreen', 'choicesScreen', 'wonScreen'];
+        function show(name) {
+            screens.forEach(s => { $(s).hidden = s !== name; });
+            window.scrollTo(0, 0);
+        }
+
+        function renderChoices() {
+            const box = $('choices');
+            box.innerHTML = '';
+            $('feedback').textContent = '';
+            [...song.singers].sort(() => Math.random() - 0.5).forEach(singer => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'choice';
+                const label = document.createElement('span'), mark = document.createElement('i');
+                label.textContent = singer;
+                mark.textContent = '🎤';
+                b.append(label, mark);
+                b.addEventListener('click', () => choose(singer, b, mark));
+                box.appendChild(b);
+            });
+        }
+
+        function choose(singer, button, mark) {
+            button.disabled = true;
+            if (singer !== song.correctSinger) {
+                button.classList.add('incorrect');
+                mark.textContent = '❌';
+                $('feedback').textContent = 'غلط! حاول مرة أخرى';
+                if (navigator.vibrate) navigator.vibrate(120);
+                return;
+            }
+            document.querySelectorAll('.choice').forEach(b => { b.disabled = true; });
+            button.classList.add('correct');
+            mark.textContent = '✅';
+            $('feedback').textContent = '';
+            playClip();   // لازم يبدأ مع الضغطة نفسها عشان الآيفون يسمح بالصوت
+            setTimeout(() => { show('wonScreen'); flyNotes(); }, 700);
+        }
+
+        function flyNotes() {
+            const box = $('notes');
+            box.innerHTML = '';
+            for (let i = 0; i < 18; i++) {
+                const n = document.createElement('span');
+                n.textContent = ['♪', '♫', '♥'][i % 3];
+                n.style.left = Math.random() * 100 + '%';
+                n.style.fontSize = 22 + Math.random() * 26 + 'px';
+                n.style.setProperty('--x', (Math.random() - 0.5) * 120 + 'px');
+                n.style.setProperty('--t', 3 + Math.random() * 3 + 's');
+                n.style.setProperty('--d', Math.random() * 1.8 + 's');
+                box.appendChild(n);
+            }
+        }
+
+        // كل مرة أغنية مختلفة، وما تتكرر أغنية إلا بعد ما تخلص كل الأغاني
+        let queue = [];
+        function nextSong() {
+            if (!queue.length) {
+                queue = [...songs];
+                for (let i = queue.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [queue[i], queue[j]] = [queue[j], queue[i]];
+                }
+                if (queue[0] === song) queue.push(queue.shift());
+            }
+            stopClip();
+            song = queue.shift();
+            clipReady = clipFailed = false;
+
+            document.querySelectorAll('[data-emojis]').forEach(box => {
+                box.innerHTML = '';
+                song.emojis.forEach(e => {
+                    const tile = document.createElement('span');
+                    tile.textContent = e;
+                    box.appendChild(tile);
+                });
+            });
+            $('songName').textContent = song.name;
+            $('singerName').textContent = song.correctSinger;
+            $('words').innerHTML = '';
+            song.words.forEach(line => {
+                const p = document.createElement('p');
+                p.textContent = line;
+                $('words').appendChild(p);
+            });
+            $('youtubeLink').href = song.youtube;
+            $('controls').hidden = false;
+            statusText.textContent = '';
+
+            song.clipUrl ? useClip(song, song.clipUrl) : findPreview(song, ['sa', 'us', 'gb', 'eg']);
+        }
+
+        $('startBtn').addEventListener('click', () => { renderChoices(); show('choicesScreen'); });
+        $('playBtn').addEventListener('click', () => { audio.paused ? playClip() : audio.pause(); });
+        $('againBtn').addEventListener('click', () => { $('notes').innerHTML = ''; nextSong(); show('startScreen'); });
+
+        nextSong();
+    </script>
+</body>
+</html>
